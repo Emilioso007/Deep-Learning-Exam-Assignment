@@ -373,7 +373,7 @@ impl Model {
     }
 
     #[allow(clippy::let_and_return, clippy::approx_constant)]
-    pub fn forward(&self, data: Tensor<4>) -> Tensor<4> {
+    pub fn forward(&self, data: Tensor<4>) -> (Tensor<4>, Tensor<4>) {
         let conv2d1_out1 = self.conv2d1.forward(data);
         let batchnormalization1_out1 = self.batchnormalization1.forward(conv2d1_out1);
         let relu1_out1 = burn::tensor::activation::relu(batchnormalization1_out1);
@@ -426,7 +426,7 @@ impl Model {
         let relu13_out1 = burn::tensor::activation::relu(add6_out1);
         let conv2d16_out1 = self.conv2d16.forward(relu13_out1.clone());
         let batchnormalization16_out1 = self.batchnormalization16.forward(conv2d16_out1);
-        let conv2d17_out1 = self.conv2d17.forward(relu13_out1);
+        let conv2d17_out1 = self.conv2d17.forward(relu13_out1.clone());
         let batchnormalization17_out1 = self.batchnormalization17.forward(conv2d17_out1);
         let relu14_out1 = burn::tensor::activation::relu(batchnormalization17_out1);
         let conv2d18_out1 = self.conv2d18.forward(relu14_out1);
@@ -440,6 +440,6 @@ impl Model {
         let batchnormalization20_out1 = self.batchnormalization20.forward(conv2d20_out1);
         let add8_out1 = relu15_out1.add(batchnormalization20_out1);
         let relu17_out1 = burn::tensor::activation::relu(add8_out1);
-        relu17_out1
+        (relu13_out1, relu17_out1)
     }
 }

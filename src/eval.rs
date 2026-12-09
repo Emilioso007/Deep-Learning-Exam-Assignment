@@ -4,7 +4,7 @@ use burn::Tensor;
 use burn::data::dataset::Dataset;
 use burn::tensor::Device;
 use burn_store::{BurnpackStore, ModuleSnapshot};
-use image::{GenericImage, Rgb, RgbImage};
+use image::{Rgb, RgbImage};
 use std::fs;
 use std::path::Path;
 use std::time::Instant;
@@ -207,8 +207,8 @@ pub fn evaluate(test_ds: TimberDataset, device: &Device) {
 
     fs::create_dir_all("eval_out").ok();
     let batcher = TimberBatcher {
-        img_size: 512,
-        grid_size: 16,
+        img_size: 384,
+        grid_size: 24,
         is_train: false,
     };
 
@@ -216,6 +216,7 @@ pub fn evaluate(test_ds: TimberDataset, device: &Device) {
     let mut all_gts = Vec::new();
     let mut total_ms = 0.0;
 
+    const SIZE: usize = 384;
     for i in 0..test_ds.len() {
         let item = test_ds.get(i).unwrap();
         let batch = burn::data::dataloader::batcher::Batcher::batch(&batcher, vec![item], device);
@@ -229,13 +230,13 @@ pub fn evaluate(test_ds: TimberDataset, device: &Device) {
 
         if i < 10 {
             let img_data = batch.images.into_data().try_to_vec::<f32>().unwrap();
-            let mut canvas = RgbImage::new(512, 512);
-            for y in 0..512 {
-                for x in 0..512 {
-                    let idx = y * 512 + x;
+            let mut canvas = RgbImage::new(SIZE as u32, SIZE as u32);
+            for y in 0..SIZE {
+                for x in 0..SIZE {
+                    let idx = y * SIZE + x;
                     let r = (img_data[idx].clamp(0.0, 1.0) * 255.0) as u8;
-                    let g = (img_data[512 * 512 + idx].clamp(0.0, 1.0) * 255.0) as u8;
-                    let b = (img_data[2 * 512 * 512 + idx].clamp(0.0, 1.0) * 255.0) as u8;
+                    let g = (img_data[SIZE * SIZE + idx].clamp(0.0, 1.0) * 255.0) as u8;
+                    let b = (img_data[2 * SIZE * SIZE + idx].clamp(0.0, 1.0) * 255.0) as u8;
                     canvas.put_pixel(x as u32, y as u32, Rgb([r, g, b]));
                 }
             }
