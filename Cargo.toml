@@ -4,4 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-burn = { version = "0.22.1", features = ["wgpu"] }
+burn = { version = "0.22.1", features = ["train", "wgpu"] }
+burn-store = {version = "0.22.1"}
+burn-onnx = "0.22.0"
+serde = "1.0.230"
+serde_json = "1.0.157"
+image = "0.25.10"
+imageproc = "0.27.0"
+rand = "0.10.4"

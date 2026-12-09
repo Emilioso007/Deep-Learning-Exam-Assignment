@@ -1,10 +1,21 @@
-use burn::prelude::*;
+pub mod dataset;
+
+use crate::dataset::{TimberDataset, save_debug_visualization};
+use burn::data::dataloader::Dataset;
+use std::path::Path;
 
 fn main() {
-    let device = Device::wgpu(Default::default());
+    let (train, val, test) = TimberDataset::splits(Path::new("data"), 42);
+    println!(
+        "Splits -> train: {}, val: {}, test: {}",
+        train.len(),
+        val.len(),
+        test.len()
+    );
 
-    let tensor_1 = Tensor::<2>::from_data([[2., 3.], [4., 5.]], &device);
-    let tensor_2 = Tensor::<2>::ones_like(&tensor_1);
-
-    println!("{}", tensor_1 + tensor_2);
+    for i in 0..3 {
+        if let Ok(item) = train.get(i) {
+            save_debug_visualization(&item, Path::new(&format!("debug_out/sample_{i}.png")));
+        }
+    }
 }
